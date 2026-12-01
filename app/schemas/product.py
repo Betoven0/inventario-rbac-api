@@ -44,4 +44,11 @@ class ProductResponse(ProductBase):
     def low_stock_alert(self) -> bool:
         '''Devuelve True automaticamente  si el estock actual cayo al minimo o por debajo'''
         return self.stock <= self.min_stock
-#4
+    
+    
+#4Edicion de producto (ADMIN) todos los campos son opcionales (PATCH)
+class ProductUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=150)
+    category: str | None = Field(default=None, min_length=2, max_length=80)
+    unit_price: Decimal | None = Field(default=None, gt= 0, max_digits=10, decimal_places=2)
+    min_stock: int | None = Field(default=None,ge=0)

@@ -9,7 +9,6 @@ from app.models.user import UserRole
 class UserBase(BaseModel):
     email : EmailStr
     full_name: str | None = Field(default=None, max_length = 150)
-    role: UserRole = Field(default= UserRole.VIEWER)
     
     @field_validator('email')
     @classmethod
@@ -20,7 +19,20 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     password: str= Field(min_length=8, max_length=72)
     
-    #3 Datos que devuelve la API(sin contraseña)
+    @field_validator("password")
+    @classmethod
+    def password_max_bytes(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError('La contraseña excede 72 bytes(limite de bcrypt)')
+        return value 
+    
+    
+#SOLO ADMIN: cambia el rol de un usuario
+class UserRoleUpdate(BaseModel):
+    role: UserRole
+    
+    
+#3 Datos que devuelve la API(sin contraseña)
 class UserResponse(UserBase):
     id: int
     is_active: bool

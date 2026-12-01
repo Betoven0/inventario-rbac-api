@@ -30,7 +30,7 @@ def create_access_token(
     role: str,
     expires_delta: timedelta | None = None
 ) -> str:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(timezone.utc)  # noqa: UP017
     expire = now + (
         expires_delta
         if expires_delta
