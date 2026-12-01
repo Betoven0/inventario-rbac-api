@@ -1,12 +1,14 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 import app.models  # noqa: F401  (registra las tablas en Base.metadata)
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.db.base import Base
-from app.db.session import engine
+from app.db.init_db import create_first_admin, create_demo_users
+from app.db.session import AsyncSessionLocal, engine
 
 
 #1 Ciclo de vida: crea tablas al arrancar y cierra conexiones al apagar 
@@ -14,6 +16,10 @@ from app.db.session import engine
 async def lifespan(app:FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+    async with AsyncSessionLocal() as db:
+        await create_first_admin(db)
+        if settings.DEMO_MODE:
+            await create_demo_users(db)
     yield
     await engine.dispose()
     
@@ -32,3 +38,12 @@ app.include_router(api_router, prefix = settings.API_V1_STR)
 @app.get("/health", tags = ["Health"])
 async def health() -> dict[str, str]:
     return{"status":"ok"} 
+
+#3 CORS: permite que el frontend (otro dominio/puerto) llame a la API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.BACKEND_CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)

@@ -1,7 +1,15 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    computed_field,
+    field_validator,
+)
 
+from app.core.permissions import get_permissions
 from app.models.user import UserRole
 
 
@@ -40,6 +48,12 @@ class UserResponse(UserBase):
     created_at: datetime
     
     model_config = ConfigDict(from_attributes=True)
+    
+    @computed_field
+    @property
+    def permissions(self)-> list[str]:
+        '''el frontend usa esta lista para mostrar/ocultar acciones'''
+        return get_permissions(self.role)
     
     #4 Esquemas del Token JWT (incluye el Rol adentro del Token)
     

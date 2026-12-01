@@ -10,6 +10,7 @@ from app.core.config import settings
 from app.db.session import get_db
 from app.models.user import User, UserRole
 from app.schemas.user import TokenPayload
+from app.core.permissions import Permission, has_permission
 
 reusable_oauth2 = OAuth2PasswordBearer(tokenUrl= f"{settings.API_V1_STR}/auth/login")
 
@@ -68,3 +69,20 @@ def require_roles(*allowed_roles: UserRole):
             )
         return current_user
     return role_checker
+
+#3 Cadenero por PERMISO(preferido sobre require_roles)
+def require_permission(permission: Permission):
+    '''
+    ejemplo:
+       current_user: Annotated[User, Depends(require_permission(Permission.STOCK_MOVE))]   
+    '''
+    async def permission_checker(
+        current_user: Annotated[User, Depends(require_permission(Permission.STOCK_MOVE))]
+    ) -> User:
+        if not has_permission(current_user.role, permission):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Acceso denegado. Se requiere el permiso: {permission.value}",
+            )
+        return current_user
+    return permission_checker

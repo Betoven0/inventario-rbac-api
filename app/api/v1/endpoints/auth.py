@@ -1,4 +1,5 @@
 from typing import Annotated
+from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
@@ -16,6 +17,8 @@ from app.core.security import (
 from app.db.session import get_db
 from app.models.user import User, UserRole
 from app.schemas.user import Token, UserCreate, UserResponse
+from app.core.config import settings
+from app.db.init_db import DEMO_USERS
 
 router = APIRouter()
 
@@ -90,4 +93,28 @@ async def read_me(
     current_user: Annotated[User, Depends(get_current_user)]
 ) -> User:
     return current_user   
+
+
+#4 Login demo, entra como cualquier rol con un clic
+@router.post("/demo-login/{role}", response_model=Token)
+async def demo_login(
+    role: UserRole,
+    db: Annotated[AsyncSession,Depends(get_db)]
+) -> Token:
+    if not settings.DEMO_MODE:
+        #con el modo demo apagado el endpoint no existe
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="not found")
+    email, _ = DEMO_USERS[role]
+    user = await db.scalar(select(User).where(User.email == email))
+    if user is None: 
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail = "Usuarios demo no inicializados"
+    )
     
+    token = create_access_token(
+        subject = user.id,
+        role=user.role,
+        expires_delta=timedelta(hours=2) #Tiempo de la sesion
+    )
+    return Token(access_token=token, role=user.role)
