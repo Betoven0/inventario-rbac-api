@@ -71,7 +71,7 @@ async def login(
     if user is None or not password_ok:
         raise HTTPException(
             status_code= status.HTTP_401_UNAUTHORIZED,
-            detail= "Correo o contraseña incorrectas",
+            detail= "Correo o contraseña incorrectos",
             headers={"WWW-Authenticate": "Bearer"}
         )
     if not user.is_active:

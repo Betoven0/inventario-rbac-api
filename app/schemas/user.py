@@ -35,6 +35,7 @@ class UserRoleUpdate(BaseModel):
 #3 Datos que devuelve la API(sin contraseña)
 class UserResponse(UserBase):
     id: int
+    role: UserRole
     is_active: bool
     created_at: datetime
     
