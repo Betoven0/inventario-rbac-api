@@ -17,7 +17,7 @@ class Settings(BaseSettings):
 
     #4 Primer administrador(se crea al arrancar si no existe)
     #en produccion se sobrescriben desde el archivo .env
-    FIRST_ADMIN_EMAIL: str = "amin@inventario.com"
+    FIRST_ADMIN_EMAIL: str = "admin@inventario.com"
     FIRST_ADMIN_PASSWORD: str = "Admin12345!"
     
     #5 Modo demo (portafolio): usuarios de prueba + login con un clic
