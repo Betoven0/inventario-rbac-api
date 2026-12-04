@@ -7,7 +7,7 @@ import app.models  # noqa: F401  (registra las tablas en Base.metadata)
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.db.base import Base
-from app.db.init_db import create_first_admin, create_demo_users
+from app.db.init_db import create_demo_products, create_demo_users, create_first_admin
 from app.db.session import AsyncSessionLocal, engine
 
 
@@ -20,6 +20,7 @@ async def lifespan(app:FastAPI):
         await create_first_admin(db)
         if settings.DEMO_MODE:
             await create_demo_users(db)
+            await create_demo_products(db)
     yield
     await engine.dispose()
     

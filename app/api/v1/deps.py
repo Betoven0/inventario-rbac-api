@@ -7,10 +7,10 @@ from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core.permissions import Permission, has_permission
 from app.db.session import get_db
 from app.models.user import User, UserRole
 from app.schemas.user import TokenPayload
-from app.core.permissions import Permission, has_permission
 
 reusable_oauth2 = OAuth2PasswordBearer(tokenUrl= f"{settings.API_V1_STR}/auth/login")
 
@@ -77,7 +77,7 @@ def require_permission(permission: Permission):
        current_user: Annotated[User, Depends(require_permission(Permission.STOCK_MOVE))]   
     '''
     async def permission_checker(
-        current_user: Annotated[User, Depends(require_permission(Permission.STOCK_MOVE))]
+        current_user: Annotated[User, Depends(get_current_user)]
     ) -> User:
         if not has_permission(current_user.role, permission):
             raise HTTPException(
