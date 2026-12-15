@@ -39,6 +39,9 @@ class UserCreate(UserBase):
 class UserRoleUpdate(BaseModel):
     role: UserRole
     
+#  Solo ADMIN: activar o desactivar una cuenta
+class UserStatusUpdate(BaseModel):
+    is_active: bool
     
 #3 Datos que devuelve la API(sin contraseña)
 class UserResponse(UserBase):

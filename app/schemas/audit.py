@@ -29,3 +29,10 @@ class AuditLogResponse(BaseModel):
     created_at: datetime
     
     model_config = ConfigDict(from_attributes=True)
+
+#3 Bitacora "enriquecida": incluye datos legibles del producto y del usuario
+#  (el frontend y el reporte CSV la muestran sin hacer peticiones extra)
+class AuditLogDetailResponse(AuditLogResponse):
+    product_sku: str
+    product_name: str
+    user_email: str
