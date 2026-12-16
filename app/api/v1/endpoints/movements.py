@@ -75,7 +75,7 @@ async def list_audit_logs(
 ) -> Page[AuditLogDetailResponse]:
     if date_from and date_to and date_from > date_to:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="date_from no puede ser posterior a date_to",
         )
 
