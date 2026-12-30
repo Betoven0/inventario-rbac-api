@@ -9,7 +9,8 @@ movimiento de stock queda registrado con quién lo hizo, cuándo y por qué.
 
 ## Qué se puede hacer
 
-La demo incluye un selector de rol para entrar con un clic, sin registrarse.
+Al ejecutarlo en tu equipo, el modo demo incluye un selector de rol para entrar con un clic, sin
+registrarse.
 
 | Acción | Admin | Operador | Visor |
 |---|:-:|:-:|:-:|
