@@ -1,0 +1,21 @@
+{
+  "name": "inventario-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^6.0.2",
+    "@fontsource/barlow-condensed": "^6.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.6"
+  }
+}
