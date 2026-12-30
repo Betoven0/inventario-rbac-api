@@ -11,6 +11,8 @@ import os
 #    porque la configuracion se lee al importar (tu inventory.db no se toca).
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///./test_inventory.db"
 os.environ["DEMO_MODE"] = "true"
+os.environ["SECRET_KEY"] = "clave-solo-para-tests-no-usar-en-produccion"
+os.environ["FIRST_ADMIN_PASSWORD"] = "SoloTests123!"
 
 from collections.abc import AsyncIterator  # noqa: E402
 
