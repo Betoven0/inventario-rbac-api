@@ -1,10 +1,10 @@
-from datetime import date, datetime, time, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.v1.date_range import AuditDateRange
 from app.api.v1.deps import require_permission
 from app.core.permissions import Permission, has_permission
 from app.db.session import get_db
@@ -65,20 +65,13 @@ async def create_movement(
 async def list_audit_logs(
     db: DbSession,
     _: CanReadAudit,
+    dates: AuditDateRange,
     product_id: Annotated[int | None, Query(ge=1)] = None,
     user_id: Annotated[int | None, Query(ge=1)] = None,
     movement_type: MovementType | None = None,
-    date_from: Annotated[date | None, Query(description="Desde (incluido), formato AAAA-MM-DD")] = None,
-    date_to: Annotated[date | None, Query(description="Hasta (incluido), formato AAAA-MM-DD")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Page[AuditLogDetailResponse]:
-    if date_from and date_to and date_from > date_to:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="date_from no puede ser posterior a date_to",
-        )
-
     # JOIN: cada fila trae el movimiento + sku/nombre del producto + correo del usuario
     query = (
         select(AuditLog, Product.sku, Product.name, User.email)
@@ -92,12 +85,7 @@ async def list_audit_logs(
         query = query.where(AuditLog.user_id == user_id)
     if movement_type is not None:
         query = query.where(AuditLog.movement_type == movement_type)
-    if date_from is not None:
-        query = query.where(AuditLog.created_at >= datetime.combine(date_from, time.min))
-    if date_to is not None:
-        # "< dia siguiente a las 00:00" incluye TODO el dia date_to
-        next_day = datetime.combine(date_to + timedelta(days=1), time.min)
-        query = query.where(AuditLog.created_at < next_day)
+    query = dates.apply(query, AuditLog.created_at)
 
     total = await db.scalar(select(func.count()).select_from(query.subquery()))
 

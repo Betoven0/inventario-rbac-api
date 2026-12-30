@@ -1,13 +1,14 @@
 import csv
 import io
 from collections.abc import AsyncIterator, Iterable
-from datetime import date, datetime, time, timedelta
+from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy import Select, select
 
+from app.api.v1.date_range import AuditDateRange
 from app.api.v1.deps import require_permission
 from app.core.permissions import Permission
 from app.db.session import AsyncSessionLocal
@@ -103,20 +104,13 @@ async def export_inventory(
 @router.get("/audit-logs.csv")
 async def export_audit_logs(
     _: CanExport,
+    dates: AuditDateRange,
     product_id: Annotated[int | None, Query(ge=1)] = None,
     user_id: Annotated[int | None, Query(ge=1)] = None,
     movement_type: MovementType | None = None,
-    date_from: Annotated[date | None, Query(description="Desde (incluido), AAAA-MM-DD")] = None,
-    date_to: Annotated[date | None, Query(description="Hasta (incluido), AAAA-MM-DD")] = None,
 ) -> StreamingResponse:
-    # Validamos ANTES de empezar el stream: una vez enviado el primer byte
-    # ya no se puede cambiar el codigo HTTP a un error.
-    if date_from and date_to and date_from > date_to:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="date_from no puede ser posterior a date_to",
-        )
-
+    # Las fechas se validan en AuditDateRange, ANTES de empezar el stream: una vez
+    # enviado el primer byte ya no se puede cambiar el codigo HTTP a un error.
     query = (
         select(AuditLog, Product.sku, Product.name, User.email)
         .join(Product, Product.id == AuditLog.product_id)
@@ -128,11 +122,7 @@ async def export_audit_logs(
         query = query.where(AuditLog.user_id == user_id)
     if movement_type is not None:
         query = query.where(AuditLog.movement_type == movement_type)
-    if date_from is not None:
-        query = query.where(AuditLog.created_at >= datetime.combine(date_from, time.min))
-    if date_to is not None:
-        next_day = datetime.combine(date_to + timedelta(days=1), time.min)
-        query = query.where(AuditLog.created_at < next_day)
+    query = dates.apply(query, AuditLog.created_at)
     query = query.order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
 
     header = ["fecha", "sku", "producto", "tipo", "cantidad",
@@ -140,7 +130,7 @@ async def export_audit_logs(
 
     def to_row(row) -> Iterable[object]:
         log, sku, name, email = row
-        return [log.created_at.isoformat(), sku, name, log.movement_type, log.quantity,
+        return [dates.to_local(log.created_at).isoformat(), sku, name, log.movement_type, log.quantity,
                 log.previous_stock, log.new_stock, email, log.reason or ""]
 
     return _csv_response(_stream_csv(header, query, to_row), "bitacora")
