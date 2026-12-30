@@ -43,8 +43,8 @@ async def test_salida_sin_stock_suficiente(client, operator_headers):
 async def test_operador_no_puede_ajustar(client, operator_headers):
     # Pista: igual que el test 1, pero cambia el movement_type y el codigo esperado
     laptop = await stock_laptop(client, operator_headers)
-    data = {"movement_type": "ADJUSTMENT", "quantity": 5, "reason": "Ajuste de prueba"}
+    data = {"movement_type": "ADJUST", "quantity": 5, "reason": "Ajuste de prueba"}
     r = await client.post(
         f"{API}/products/{laptop['id']}/movements", json=data, headers=operator_headers
     )
-    assert r.status_code == 422
+    assert r.status_code == 403
