@@ -40,8 +40,16 @@ DEMO_USERS: dict[UserRole, tuple[str, str]] ={
     UserRole.VIEWER: ("visor.demo@inventario.com", "Visor Demo"),
 }
 
+# Empleados de ejemplo SIN proteccion: el Admin demo puede cambiar su rol o
+# desactivarlos. No van en DEMO_USERS porque esas cuentas estan protegidas.
+SAMPLE_USERS: list[tuple[str, str, UserRole]] = [
+    ("ana.torres@example.com", "Ana Torres", UserRole.OPERATOR),
+    ("luis.mendoza@example.com", "Luis Mendoza", UserRole.VIEWER),
+]
+
 async def create_demo_users(db:AsyncSession)->None:
-    for role, (email, full_name) in DEMO_USERS.items():
+    demo_users = [(email, full_name, role) for role, (email, full_name) in DEMO_USERS.items()]
+    for email, full_name, role in demo_users + SAMPLE_USERS:
         exists = await db.scalar (select(User).where(User.email == email))
         if exists is None:
             db.add(User(
