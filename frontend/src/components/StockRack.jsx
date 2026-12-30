@@ -52,7 +52,7 @@ function level(product) {
 function countBoxes(product) {
   if (product.stock === 0) return 0;
   const boxes = level(product) * MIN_BOXES;
-  // En alerta nunca rebasa la línea; fuera de alerta siempre la rebasa
+  // Fuera de alerta, ceil redondea hacia arriba y siempre rebasa la línea del mínimo
   if (product.low_stock_alert) return Math.max(1, Math.round(boxes));
-  return Math.min(MAX_BOXES, Math.max(MIN_BOXES + 1, Math.ceil(boxes)));
+  return Math.min(MAX_BOXES, Math.ceil(boxes));
 }
